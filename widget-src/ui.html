@@ -337,6 +337,10 @@
       { bg: '#FDE68A', text: '#78350F' },
     ]
 
+    const CHIP_OVERRIDES = {
+      'Critical': '#FFEDD5',
+    }
+
     const FIGJAM_PALETTE = [
       '#FFE566', '#FFB347', '#FF8888', '#FFB3D9', '#C8A8F5',
       '#93C5FD', '#67E8F9', '#86EFAC', '#D9F99D', '#E2E8F0',
@@ -677,7 +681,7 @@
 
           col.options.forEach((opt, oi) => {
             const key = col.id + '-' + oi
-            const currentColor = (col.optionColors && col.optionColors[oi]) || CHIP_PALETTE[oi % CHIP_PALETTE.length].bg
+            const currentColor = (col.optionColors && col.optionColors[oi]) || CHIP_OVERRIDES[opt] || CHIP_PALETTE[oi % CHIP_PALETTE.length].bg
             const isOpen = openPickerKey === key
 
             const container = document.createElement('div')
