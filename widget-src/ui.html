@@ -444,6 +444,7 @@
         if (e.key === 'Enter') {
           const v = this.value.trim()
           if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+            this._committed = true
             setOptionColor(col.id, oi, v)
             openPickerKey = null
             render()
@@ -451,6 +452,7 @@
         }
       })
       hexInput.addEventListener('blur', function () {
+        if (this._committed) return
         const v = this.value.trim()
         if (/^#[0-9a-fA-F]{6}$/.test(v)) {
           setOptionColor(col.id, oi, v)

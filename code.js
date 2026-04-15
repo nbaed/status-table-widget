@@ -458,7 +458,14 @@
       { bg: '#FDE68A', text: '#78350F' },
     ]
 
+    const FIGJAM_PALETTE = [
+      '#FFE566', '#FFB347', '#FF8888', '#FFB3D9', '#C8A8F5',
+      '#93C5FD', '#67E8F9', '#86EFAC', '#D9F99D', '#E2E8F0',
+    ]
+
     let columns = []
+
+    let openPickerKey = null // \`\${colId}-\${oi}\` when a picker is open, null otherwise
 
     // \u2500\u2500 Receive initial data \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
     window.onmessage = (event) => {
@@ -477,6 +484,115 @@
 
     function defaultWidthForType(type) {
       return { 'text': 160, 'dropdown': 130, 'checkbox': 80 }[type] || 130
+    }
+
+    function relativeLuminance(hex) {
+      const r = parseInt(hex.slice(1, 3), 16) / 255
+      const g = parseInt(hex.slice(3, 5), 16) / 255
+      const b = parseInt(hex.slice(5, 7), 16) / 255
+      const toLinear = c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+      return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
+    }
+
+    function textColorForHex(hex) {
+      return relativeLuminance(hex) > 0.35 ? '#1E293B' : '#FFFFFF'
+    }
+
+    function togglePicker(colId, oi) {
+      const key = colId + '-' + oi
+      openPickerKey = openPickerKey === key ? null : key
+      render()
+    }
+
+    function setOptionColor(colId, oi, hex) {
+      const col = columns.find(c => c.id === colId)
+      if (!col) return
+      col.optionColors = col.optionColors || []
+      while (col.optionColors.length <= oi) col.optionColors.push('')
+      col.optionColors[oi] = hex
+    }
+
+    function buildPicker(col, oi, optLabel, currentColor) {
+      const wrap = document.createElement('div')
+      wrap.style.cssText = 'margin-left:28px;margin-top:4px;'
+
+      const panel = document.createElement('div')
+      panel.style.cssText = 'background:white;border:1px solid #e2e8f0;border-radius:7px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08);display:inline-flex;flex-direction:column;gap:8px;width:fit-content;'
+
+      const paletteLabel = document.createElement('div')
+      paletteLabel.style.cssText = 'font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;'
+      paletteLabel.textContent = 'Palette'
+      panel.appendChild(paletteLabel)
+
+      const grid = document.createElement('div')
+      grid.style.cssText = 'display:grid;grid-template-columns:repeat(5,26px);grid-template-rows:repeat(2,26px);gap:5px;'
+      FIGJAM_PALETTE.forEach(hex => {
+        const btn = document.createElement('button')
+        const selected = currentColor === hex
+        btn.style.cssText = 'width:26px;height:26px;border-radius:5px;cursor:pointer;padding:0;background:' + hex + ';border:' + (selected ? '2px solid #3b82f6' : '1px solid rgba(0,0,0,0.1)') + ';'
+        btn.title = hex
+        btn.onclick = () => { setOptionColor(col.id, oi, hex); openPickerKey = null; render() }
+        grid.appendChild(btn)
+      })
+      panel.appendChild(grid)
+
+      const hexLabel = document.createElement('div')
+      hexLabel.style.cssText = 'font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;'
+      hexLabel.textContent = 'Custom hex'
+      panel.appendChild(hexLabel)
+
+      const hexRow = document.createElement('div')
+      hexRow.style.cssText = 'display:flex;align-items:center;gap:6px;'
+
+      const previewSwatch = document.createElement('div')
+      previewSwatch.style.cssText = 'width:26px;height:26px;border-radius:5px;border:1px solid rgba(0,0,0,0.1);flex-shrink:0;background:' + currentColor + ';'
+
+      const hexInput = document.createElement('input')
+      hexInput.style.cssText = 'font-size:12px;font-family:monospace;border:1px solid #e2e8f0;border-radius:4px;padding:4px 8px;width:90px;color:#1e293b;outline:none;'
+      hexInput.value = currentColor
+      hexInput.placeholder = '#RRGGBB'
+
+      const previewChipLabel = document.createElement('span')
+      previewChipLabel.style.cssText = 'font-size:11px;color:#94a3b8;'
+      previewChipLabel.textContent = 'Preview:'
+
+      const chipPreview = document.createElement('span')
+      chipPreview.style.cssText = 'font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;background:' + currentColor + ';color:' + textColorForHex(currentColor) + ';'
+      chipPreview.textContent = optLabel
+
+      hexInput.addEventListener('input', function () {
+        const v = this.value.trim()
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          previewSwatch.style.background = v
+          chipPreview.style.background = v
+          chipPreview.style.color = textColorForHex(v)
+        }
+      })
+      hexInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          const v = this.value.trim()
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+            this._committed = true
+            setOptionColor(col.id, oi, v)
+            openPickerKey = null
+            render()
+          }
+        }
+      })
+      hexInput.addEventListener('blur', function () {
+        if (this._committed) return
+        const v = this.value.trim()
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          setOptionColor(col.id, oi, v)
+          openPickerKey = null
+          render()
+        }
+      })
+
+      hexRow.append(previewSwatch, hexInput, previewChipLabel, chipPreview)
+      panel.appendChild(hexRow)
+      wrap.appendChild(panel)
+      return wrap
     }
 
     // \u2500\u2500 Column mutations \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
