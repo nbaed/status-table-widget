@@ -76,10 +76,24 @@
     "Critical": { bg: "#FFEDD5", text: "#9A3412" }
     // orange
   };
+  function relativeLuminance(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const toLinear = (c) => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  }
+  function textColorFor(bg) {
+    return relativeLuminance(bg) > 0.35 ? "#1E293B" : "#FFFFFF";
+  }
   function chipColor(col, val) {
+    var _a;
+    const i = col.options.indexOf(val);
+    const custom = i !== -1 ? (_a = col.optionColors) == null ? void 0 : _a[i] : void 0;
+    if (custom)
+      return { bg: custom, text: textColorFor(custom) };
     if (CHIP_OVERRIDES[val])
       return CHIP_OVERRIDES[val];
-    const i = col.options.indexOf(val);
     return i === -1 ? CHIP_PALETTE[0] : CHIP_PALETTE[i % CHIP_PALETTE.length];
   }
   function uid() {
@@ -468,7 +482,7 @@
     // \u2500\u2500 Column mutations \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
     function addColumn() {
       columns.push({
-        id: uid(), name: 'New Column', type: 'text-small', options: [], width: 160,
+        id: uid(), name: 'New Column', type: 'text-small', options: [], optionColors: [], width: 160,
       })
       render()
       // Scroll to bottom
@@ -496,7 +510,10 @@
       const col = columns.find(c => c.id === id)
       if (!col) return
       col[field] = value
-      if (field === 'type' && value !== 'dropdown') col.options = []
+      if (field === 'type' && value !== 'dropdown') {
+        col.options = []
+        col.optionColors = []
+      }
       if (field === 'type') col.width = defaultWidthForType(value)
       render()
     }
@@ -506,6 +523,8 @@
       const col = columns.find(c => c.id === colId)
       if (!col) return
       col.options.push('Option ' + (col.options.length + 1))
+      col.optionColors = col.optionColors || []
+      col.optionColors.push('')
       render()
     }
 
@@ -513,6 +532,10 @@
       const col = columns.find(c => c.id === colId)
       if (!col) return
       col.options.splice(idx, 1)
+      if (col.optionColors) {
+        while (col.optionColors.length < col.options.length + 1) col.optionColors.push('')
+        col.optionColors.splice(idx, 1)
+      }
       render()
     }
 
@@ -520,8 +543,12 @@
       const col = columns.find(c => c.id === colId)
       if (!col) return
       const j = idx + dir
-      if (j < 0 || j >= col.options.length) return;
-      [col.options[idx], col.options[j]] = [col.options[j], col.options[idx]]
+      if (j < 0 || j >= col.options.length) return
+      ;[col.options[idx], col.options[j]] = [col.options[j], col.options[idx]]
+      if (col.optionColors) {
+        while (col.optionColors.length < col.options.length) col.optionColors.push('')
+        ;[col.optionColors[idx], col.optionColors[j]] = [col.optionColors[j], col.optionColors[idx]]
+      }
       render()
     }
 

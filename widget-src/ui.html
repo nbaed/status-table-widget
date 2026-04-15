@@ -404,7 +404,10 @@
       const col = columns.find(c => c.id === colId)
       if (!col) return
       col.options.splice(idx, 1)
-      if (col.optionColors) col.optionColors.splice(idx, 1)
+      if (col.optionColors) {
+        while (col.optionColors.length < col.options.length + 1) col.optionColors.push('')
+        col.optionColors.splice(idx, 1)
+      }
       render()
     }
 
