@@ -12,6 +12,7 @@ interface Column {
   name: string
   type: ColumnType
   options: string[]
+  optionColors?: string[]
   width: number
 }
 
@@ -63,9 +64,23 @@ const CHIP_OVERRIDES: Record<string, { bg: string; text: string }> = {
   'Critical': { bg: '#FFEDD5', text: '#9A3412' }, // orange
 }
 
+function relativeLuminance(hex: string): number {
+  const r = parseInt(hex.slice(1, 3), 16) / 255
+  const g = parseInt(hex.slice(3, 5), 16) / 255
+  const b = parseInt(hex.slice(5, 7), 16) / 255
+  const toLinear = (c: number) => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
+}
+
+function textColorFor(bg: string): string {
+  return relativeLuminance(bg) > 0.35 ? '#1E293B' : '#FFFFFF'
+}
+
 function chipColor(col: Column, val: string) {
-  if (CHIP_OVERRIDES[val]) return CHIP_OVERRIDES[val]
   const i = col.options.indexOf(val)
+  const custom = i !== -1 ? col.optionColors?.[i] : undefined
+  if (custom) return { bg: custom, text: textColorFor(custom) }
+  if (CHIP_OVERRIDES[val]) return CHIP_OVERRIDES[val]
   return i === -1 ? CHIP_PALETTE[0] : CHIP_PALETTE[i % CHIP_PALETTE.length]
 }
 
