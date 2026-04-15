@@ -1,0 +1,13 @@
+{
+  "name": "Status Table",
+  "id": "1625622168322317389",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma", "figjam"],
+  "widgetApi": "1.0.0",
+  "containsWidget": true,
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  },
+  "documentAccess": "dynamic-page"
+}

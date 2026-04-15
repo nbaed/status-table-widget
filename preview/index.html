@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status Table Widget Preview</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: #e8edf2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px 60px;
+      gap: 32px;
+    }
+
+    .page-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* ── Widget shell ── */
+    .widget {
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      width: max-content;
+      max-width: 100%;
+    }
+
+    /* ── Title bar ── */
+    .title-bar {
+      background: #1e293b;
+      padding: 13px 12px 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+    }
+    .manage-btn {
+      background: #334155;
+      color: #cbd5e1;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .manage-btn:hover { background: #475569; }
+
+    /* ── Table ── */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    thead tr {
+      background: #334155;
+    }
+    thead th {
+      padding: 0 10px;
+      height: 36px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.7px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    thead th.num-col { width: 36px; text-align: center; }
+    thead th.actions-col { width: 82px; }
+
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:nth-child(odd)  { background: #ffffff; }
+    tbody tr { border-bottom: 1px solid #e2e8f0; }
+
+    tbody td {
+      padding: 0 10px;
+      height: 64px;
+      vertical-align: middle;
+      font-size: 12px;
+      color: #1e293b;
+      border-right: none;
+    }
+    tbody td.num-col {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 11px;
+      width: 36px;
+    }
+    tbody td.desc-col { vertical-align: top; padding-top: 12px; color: #475569; line-height: 1.5; }
+    tbody td.actions-col { width: 82px; }
+
+    /* Input-like cells */
+    .cell-text {
+      display: block;
+      width: 100%;
+      font-size: 12px;
+      color: #1e293b;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 5px 6px;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+      resize: none;
+    }
+    .cell-text:hover { background: #f8fafc; border-color: #e2e8f0; }
+    .cell-text:focus { background: white; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    textarea.cell-text { height: 44px; }
+
+    /* Chip */
+    .chip {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: opacity 0.1s;
+    }
+    .chip:hover { opacity: 0.8; }
+    .chip-empty {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-style: italic;
+      cursor: pointer;
+    }
+    .chip-empty:hover { color: #94a3b8; }
+
+    /* Checkbox */
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: auto;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .checkbox.checked {
+      background: #3b82f6;
+      border-color: #3b82f6;
+    }
+    .checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Row actions */
+    .row-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+    }
+    .action-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s;
+    }
+    .action-btn.move { background: #f1f5f9; color: #64748b; }
+    .action-btn.move:hover { background: #e2e8f0; }
+    .action-btn.del  { background: #fef2f2; color: #ef4444; font-size: 14px; }
+    .action-btn.del:hover  { background: #fee2e2; }
+
+    /* Add Row */
+    .add-row {
+      background: #f8fafc;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #3b82f6;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+    }
+    .add-row:hover { background: #eff6ff; }
+
+    /* ── Manage Columns Panel mockup ── */
+    .panel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel {
+      width: 560px;
+      max-width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      background: #f8fafc;
+    }
+
+    .panel-header {
+      background: #1e293b;
+      padding: 16px 18px 14px;
+    }
+    .panel-header h2 { font-size: 15px; font-weight: 700; color: white; }
+    .panel-header p  { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+
+    .panel-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+    .col-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .col-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+    .col-card-name {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 5px 8px;
+      background: transparent;
+      outline: none;
+    }
+    .col-card-name:focus { background: #fff; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    .col-type-badge {
+      font-size: 12px;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 5px 8px;
+      background: #f8fafc;
+    }
+    .col-width-badge {
+      font-size: 12px;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 5px 6px;
+      background: #f8fafc;
+      width: 64px;
+      text-align: center;
+    }
+    .reorder-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .reorder-small {
+      width: 20px; height: 16px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 3px;
+      font-size: 8px; color: #64748b; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .col-del {
+      width: 28px; height: 28px; border-radius: 5px;
+      background: transparent; border: none;
+      font-size: 16px; color: #cbd5e1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .col-del:hover { background: #fef2f2; color: #ef4444; }
+
+    .options-section {
+      border-top: 1px solid #f1f5f9;
+      padding: 10px 12px 12px;
+      background: #fafafa;
+    }
+    .options-lbl {
+      font-size: 11px; font-weight: 600; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+    }
+    .option-row {
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 5px;
+    }
+    .option-dot {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+    .option-input {
+      flex: 1; font-size: 12px; color: #1e293b;
+      border: 1px solid #e2e8f0; border-radius: 4px;
+      padding: 5px 8px; background: white; outline: none;
+    }
+    .option-sm-btn {
+      width: 22px; height: 22px; border-radius: 4px;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      font-size: 8px; color: #64748b; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .option-del {
+      width: 22px; height: 22px; border-radius: 4px;
+      background: transparent; border: none;
+      font-size: 14px; color: #cbd5e1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .add-option-btn {
+      width: 100%; font-size: 12px; color: #3b82f6; font-weight: 500;
+      background: none; border: 1px dashed #bfdbfe; border-radius: 5px;
+      padding: 5px 10px; cursor: pointer; text-align: left;
+      margin-top: 2px;
+    }
+
+    .panel-footer {
+      display: flex; justify-content: flex-end; gap: 8px;
+      padding: 12px 14px; border-top: 1px solid #e2e8f0; background: white;
+    }
+    .btn-cancel {
+      font-size: 13px; font-weight: 500; color: #64748b;
+      background: white; border: 1px solid #e2e8f0; border-radius: 6px;
+      padding: 8px 16px; cursor: pointer;
+    }
+    .btn-save {
+      font-size: 13px; font-weight: 600; color: white;
+      background: #3b82f6; border: none; border-radius: 6px;
+      padding: 8px 20px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <p class="page-label">Status Table Widget — Visual Preview</p>
+
+  <!-- ── Widget Table ── -->
+  <div class="widget" id="widget">
+    <div class="title-bar">
+      <span class="title-text" contenteditable="true" spellcheck="false">Status Table</span>
+      <button class="manage-btn" onclick="togglePanel()">⚙ Manage Columns</button>
+    </div>
+    <table id="table">
+      <thead>
+        <tr id="header-row"></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="add-row" onclick="addRow()">+ Add Row</div>
+  </div>
+
+  <!-- ── Manage Columns Panel ── -->
+  <div class="panel-wrap" id="panel-wrap" style="display:none">
+    <p class="page-label">Manage Columns Panel</p>
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Manage Columns</h2>
+        <p>Edit names, types, widths, and dropdown options. Click Save to apply.</p>
+      </div>
+      <div class="panel-body" id="panel-body"></div>
+      <div style="padding:0 14px 10px">
+        <button class="add-option-btn" style="font-size:13px;font-weight:600;padding:10px;text-align:center;border-radius:8px" onclick="addColumn()">+ Add Column</button>
+      </div>
+      <div class="panel-footer">
+        <button class="btn-cancel" onclick="togglePanel()">Cancel</button>
+        <button class="btn-save" onclick="saveColumns()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHIP_PALETTE = [
+      { bg: '#F1F5F9', text: '#475569' },
+      { bg: '#DBEAFE', text: '#1E40AF' },
+      { bg: '#FEF3C7', text: '#92400E' },
+      { bg: '#DCFCE7', text: '#166534' },
+      { bg: '#EDE9FE', text: '#6D28D9' },
+      { bg: '#FEE2E2', text: '#991B1B' },
+      { bg: '#BAE6FD', text: '#0369A1' },
+      { bg: '#FDE68A', text: '#78350F' },
+    ]
+
+    function chipColor(col, val) {
+      const i = col.options.indexOf(val)
+      return i === -1 ? CHIP_PALETTE[0] : CHIP_PALETTE[i % CHIP_PALETTE.length]
+    }
+
+    let columns = [
+      { id:'c1', name:'Epic',        type:'text-small', options:[], width:160 },
+      { id:'c2', name:'Item',        type:'text-small', options:[], width:160 },
+      { id:'c3', name:'Description', type:'text-large', options:[], width:380 },
+      { id:'c4', name:'Phase',    type:'dropdown', options:['2024','2025','2026','2027','TBD'], width:100 },
+      { id:'c5', name:'Value',    type:'dropdown', options:['Must Have','Should Have','Nice to Have','Table Stakes','Differentiator'], width:160 },
+      { id:'c6', name:'Priority', type:'dropdown', options:['Critical','High','Medium','Low'], width:110 },
+      { id:'c7', name:'Status',   type:'dropdown', options:['Not Started','In Concept','In Progress','In Review','Complete'], width:130 },
+    ]
+
+    let rows = [
+      { id:'r1', cells:{ c1:'Global Design System', c2:'MVP Universal Components', c3:'Single profile, open an account (header, footer, inputs). Independent of other sites.', c4:'2026', c5:'Must Have', c6:'High', c7:'Not Started' }},
+      { id:'r2', cells:{ c1:'Navigation',           c2:'Top Level Nav – Benefits', c3:'Reorganized top level navigation into simplified categories for flexible expansion.', c4:'2026', c5:'Table Stakes', c6:'High', c7:'In Concept' }},
+      { id:'r3', cells:{ c1:'Analytics',            c2:'Analytics',               c3:'Captured within each feature.', c4:'2025', c5:'Should Have', c6:'Medium', c7:'In Progress' }},
+      { id:'r4', cells:{ c1:'Notifications',        c2:'Security & Privacy',      c3:'Alerts regarding unauthorized login attempts and account changes.', c4:'2026', c5:'Must Have', c6:'Critical', c7:'In Review' }},
+      { id:'r5', cells:{ c1:'Financial Snapshot',   c2:'Account Aggregation',     c3:'Offer a unified view of assets across all accounts.', c4:'2027', c5:'Differentiator', c6:'High', c7:'Complete' }},
+      { id:'r6', cells:{} },
+    ]
+
+    let draftCols = null
+    let panelOpen = false
+
+    function uid() { return 'id' + Math.random().toString(36).substr(2,6) }
+
+    function togglePanel() {
+      panelOpen = !panelOpen
+      document.getElementById('panel-wrap').style.display = panelOpen ? 'flex' : 'none'
+      if (panelOpen) { draftCols = JSON.parse(JSON.stringify(columns)); renderPanel() }
+    }
+
+    function saveColumns() {
+      columns = JSON.parse(JSON.stringify(draftCols))
+      panelOpen = false
+      document.getElementById('panel-wrap').style.display = 'none'
+      renderTable()
+    }
+
+    function addRow() {
+      rows.push({ id: uid(), cells: {} })
+      renderTable()
+    }
+
+    function deleteRow(id) {
+      rows = rows.filter(r => r.id !== id)
+      renderTable()
+    }
+
+    function moveRow(idx, dir) {
+      const j = idx + dir
+      if (j < 0 || j >= rows.length) return;
+      [rows[idx], rows[j]] = [rows[j], rows[idx]]
+      renderTable()
+    }
+
+    function cycleOption(rowId, colId) {
+      const col = columns.find(c => c.id === colId)
+      const row = rows.find(r => r.id === rowId)
+      if (!col || !row) return
+      const cur = row.cells[colId] || ''
+      const i = col.options.indexOf(cur)
+      const next = (i + 1) % (col.options.length + 1)
+      row.cells[colId] = next === col.options.length ? '' : col.options[next]
+      renderTable()
+    }
+
+    function toggleCheckbox(rowId, colId) {
+      const row = rows.find(r => r.id === rowId)
+      if (!row) return
+      row.cells[colId] = row.cells[colId] === 'true' ? 'false' : 'true'
+      renderTable()
+    }
+
+    // ── Table render ────────────────────────────────────────────────────────
+    function renderTable() {
+      const hrow = document.getElementById('header-row')
+      hrow.innerHTML = ''
+      const addTH = (cls, txt, w) => {
+        const th = document.createElement('th')
+        th.className = cls || ''
+        th.textContent = txt
+        if (w) th.style.minWidth = w + 'px'
+        hrow.appendChild(th)
+      }
+      addTH('num-col', '#')
+      columns.forEach(c => addTH('', c.name.toUpperCase(), c.width))
+      addTH('actions-col', '')
+
+      const hasLarge = columns.some(c => c.type === 'text-large')
+      const rowH = hasLarge ? 64 : 48
+
+      const tbody = document.getElementById('tbody')
+      tbody.innerHTML = ''
+
+      rows.forEach((row, ri) => {
+        const tr = document.createElement('tr')
+
+        // Row number
+        const numTd = document.createElement('td')
+        numTd.className = 'num-col'
+        numTd.textContent = ri + 1
+        tr.appendChild(numTd)
+
+        // Cells
+        columns.forEach(col => {
+          const td = document.createElement('td')
+          td.style.minWidth = col.width + 'px'
+          td.style.maxWidth = col.width + 'px'
+          const val = row.cells[col.id] || ''
+
+          if (col.type === 'checkbox') {
+            td.style.textAlign = 'center'
+            const box = document.createElement('div')
+            box.className = 'checkbox' + (val === 'true' ? ' checked' : '')
+            box.onclick = () => toggleCheckbox(row.id, col.id)
+            td.appendChild(box)
+          } else if (col.type === 'dropdown') {
+            if (val) {
+              const c = chipColor(col, val)
+              const chip = document.createElement('span')
+              chip.className = 'chip'
+              chip.style.background = c.bg
+              chip.style.color = c.text
+              chip.textContent = val
+              chip.onclick = () => cycleOption(row.id, col.id)
+              td.appendChild(chip)
+            } else {
+              const ph = document.createElement('span')
+              ph.className = 'chip-empty'
+              ph.textContent = 'Select...'
+              ph.onclick = () => cycleOption(row.id, col.id)
+              td.appendChild(ph)
+            }
+          } else if (col.type === 'text-large') {
+            td.className = 'desc-col'
+            const ta = document.createElement('textarea')
+            ta.className = 'cell-text'
+            ta.value = val
+            ta.placeholder = col.name + '...'
+            ta.rows = 2
+            ta.onchange = e => { row.cells[col.id] = e.target.value }
+            td.appendChild(ta)
+          } else {
+            const inp = document.createElement('input')
+            inp.className = 'cell-text'
+            inp.type = 'text'
+            inp.value = val
+            inp.placeholder = col.name + '...'
+            inp.onchange = e => { row.cells[col.id] = e.target.value }
+            td.appendChild(inp)
+          }
+
+          tr.appendChild(td)
+        })
+
+        // Actions
+        const actTd = document.createElement('td')
+        actTd.className = 'actions-col'
+        const wrap = document.createElement('div')
+        wrap.className = 'row-actions'
+        const mkBtn = (cls, icon, title, fn) => {
+          const b = document.createElement('button')
+          b.className = 'action-btn ' + cls
+          b.textContent = icon
+          b.title = title
+          b.onclick = fn
+          return b
+        }
+        wrap.append(
+          mkBtn('move', '▲', 'Move up',   () => { moveRow(ri, -1) }),
+          mkBtn('move', '▼', 'Move down', () => { moveRow(ri, 1) }),
+          mkBtn('del',  '×', 'Delete row',() => { deleteRow(row.id) }),
+        )
+        actTd.appendChild(wrap)
+        tr.appendChild(actTd)
+        tbody.appendChild(tr)
+      })
+    }
+
+    // ── Panel render ─────────────────────────────────────────────────────────
+    function renderPanel() {
+      const body = document.getElementById('panel-body')
+      body.innerHTML = ''
+
+      draftCols.forEach((col, ci) => {
+        const card = document.createElement('div')
+        card.className = 'col-card'
+
+        const hdr = document.createElement('div')
+        hdr.className = 'col-card-header'
+
+        // Reorder
+        const rw = document.createElement('div')
+        rw.className = 'reorder-wrap'
+        const upB = document.createElement('button')
+        upB.className = 'reorder-small'
+        upB.textContent = '▲'; upB.disabled = ci === 0
+        upB.onclick = () => { if(ci > 0) { [draftCols[ci-1],draftCols[ci]]=[draftCols[ci],draftCols[ci-1]]; renderPanel() } }
+        const dnB = document.createElement('button')
+        dnB.className = 'reorder-small'
+        dnB.textContent = '▼'; dnB.disabled = ci === draftCols.length-1
+        dnB.onclick = () => { if(ci < draftCols.length-1) { [draftCols[ci],draftCols[ci+1]]=[draftCols[ci+1],draftCols[ci]]; renderPanel() } }
+        rw.append(upB, dnB)
+
+        // Name
+        const ni = document.createElement('input')
+        ni.className = 'col-card-name'
+        ni.value = col.name
+        ni.oninput = e => { col.name = e.target.value }
+
+        // Type select
+        const ts = document.createElement('select')
+        ts.className = 'col-type-badge'
+        ;[['text-small','Text (small)'],['text-large','Text (large)'],['dropdown','Dropdown'],['checkbox','Checkbox']].forEach(([v,l]) => {
+          const o = document.createElement('option')
+          o.value = v; o.textContent = l; if(v===col.type) o.selected=true
+          ts.appendChild(o)
+        })
+        ts.onchange = e => {
+          col.type = e.target.value
+          if (col.type !== 'dropdown') col.options = []
+          renderPanel()
+        }
+
+        // Width
+        const wl = document.createElement('span')
+        wl.style.cssText = 'font-size:11px;color:#94a3b8;flex-shrink:0'
+        wl.textContent = 'W:'
+        const wi = document.createElement('input')
+        wi.className = 'col-width-badge'
+        wi.type = 'number'; wi.min = 40; wi.max = 1200
+        wi.value = col.width
+        wi.oninput = e => { const w = parseInt(e.target.value); if(!isNaN(w)&&w>=40) col.width=w }
+
+        // Delete
+        const db = document.createElement('button')
+        db.className = 'col-del'
+        db.textContent = '×'
+        db.disabled = draftCols.length === 1
+        db.onclick = () => { if(draftCols.length > 1) { draftCols.splice(ci,1); renderPanel() } }
+
+        hdr.append(rw, ni, ts, wl, wi, db)
+        card.appendChild(hdr)
+
+        // Options section
+        if (col.type === 'dropdown') {
+          const sec = document.createElement('div')
+          sec.className = 'options-section'
+          const lbl = document.createElement('div')
+          lbl.className = 'options-lbl'; lbl.textContent = 'Dropdown Options'
+          sec.appendChild(lbl)
+
+          col.options.forEach((opt, oi) => {
+            const row = document.createElement('div')
+            row.className = 'option-row'
+            const dot = document.createElement('div')
+            dot.className = 'option-dot'
+            dot.style.background = CHIP_PALETTE[oi % CHIP_PALETTE.length].text
+            const inp = document.createElement('input')
+            inp.className = 'option-input'
+            inp.value = opt
+            inp.oninput = e => { col.options[oi] = e.target.value }
+            const mu = document.createElement('button')
+            mu.className = 'option-sm-btn'; mu.textContent = '▲'; mu.disabled = oi===0
+            mu.onclick = () => { if(oi>0){ [col.options[oi-1],col.options[oi]]=[col.options[oi],col.options[oi-1]]; renderPanel() } }
+            const md = document.createElement('button')
+            md.className = 'option-sm-btn'; md.textContent = '▼'; md.disabled = oi===col.options.length-1
+            md.onclick = () => { if(oi<col.options.length-1){ [col.options[oi],col.options[oi+1]]=[col.options[oi+1],col.options[oi]]; renderPanel() } }
+            const dl = document.createElement('button')
+            dl.className = 'option-del'; dl.textContent = '×'
+            dl.onclick = () => { col.options.splice(oi,1); renderPanel() }
+            row.append(dot, inp, mu, md, dl)
+            sec.appendChild(row)
+          })
+
+          const addBtn = document.createElement('button')
+          addBtn.className = 'add-option-btn'
+          addBtn.textContent = '+ Add option'
+          addBtn.onclick = () => { col.options.push('Option '+(col.options.length+1)); renderPanel() }
+          sec.appendChild(addBtn)
+          card.appendChild(sec)
+        }
+
+        body.appendChild(card)
+      })
+    }
+
+    function addColumn() {
+      draftCols.push({ id: uid(), name: 'New Column', type: 'text-small', options: [], width: 160 })
+      renderPanel()
+    }
+
+    // Initial render
+    renderTable()
+  </script>
+</body>
+</html>

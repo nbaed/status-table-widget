@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "jsx": "react",
+    "jsxFactory": "figma.widget.h",
+    "jsxFragmentFactory": "figma.widget.Fragment",
+    "strict": true,
+    "typeRoots": ["node_modules/@figma/widget-typings"]
+  },
+  "include": ["widget-src/**/*.tsx"]
+}
