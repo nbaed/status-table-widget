@@ -354,7 +354,7 @@
     // ── Column mutations ───────────────────────────────────────────────────
     function addColumn() {
       columns.push({
-        id: uid(), name: 'New Column', type: 'text-small', options: [], width: 160,
+        id: uid(), name: 'New Column', type: 'text-small', options: [], optionColors: [], width: 160,
       })
       render()
       // Scroll to bottom
@@ -382,7 +382,10 @@
       const col = columns.find(c => c.id === id)
       if (!col) return
       col[field] = value
-      if (field === 'type' && value !== 'dropdown') col.options = []
+      if (field === 'type' && value !== 'dropdown') {
+        col.options = []
+        col.optionColors = []
+      }
       if (field === 'type') col.width = defaultWidthForType(value)
       render()
     }
@@ -392,6 +395,8 @@
       const col = columns.find(c => c.id === colId)
       if (!col) return
       col.options.push('Option ' + (col.options.length + 1))
+      col.optionColors = col.optionColors || []
+      col.optionColors.push('')
       render()
     }
 
@@ -399,6 +404,7 @@
       const col = columns.find(c => c.id === colId)
       if (!col) return
       col.options.splice(idx, 1)
+      if (col.optionColors) col.optionColors.splice(idx, 1)
       render()
     }
 
@@ -406,8 +412,12 @@
       const col = columns.find(c => c.id === colId)
       if (!col) return
       const j = idx + dir
-      if (j < 0 || j >= col.options.length) return;
-      [col.options[idx], col.options[j]] = [col.options[j], col.options[idx]]
+      if (j < 0 || j >= col.options.length) return
+      ;[col.options[idx], col.options[j]] = [col.options[j], col.options[idx]]
+      if (col.optionColors) {
+        while (col.optionColors.length < col.options.length) col.optionColors.push('')
+        ;[col.optionColors[idx], col.optionColors[j]] = [col.optionColors[j], col.optionColors[idx]]
+      }
       render()
     }
 
