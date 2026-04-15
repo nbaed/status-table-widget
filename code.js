@@ -292,11 +292,18 @@
       gap: 6px;
     }
 
-    .option-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
+    .option-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
       flex-shrink: 0;
+      cursor: pointer;
+      padding: 0;
+      border-style: solid;
+    }
+    .option-swatch:hover {
+      outline: 2px solid #3b82f6;
+      outline-offset: 1px;
     }
 
     .option-input {
@@ -641,6 +648,7 @@
       col.options.push('Option ' + (col.options.length + 1))
       col.optionColors = col.optionColors || []
       col.optionColors.push('')
+      openPickerKey = null
       render()
     }
 
@@ -652,6 +660,7 @@
         while (col.optionColors.length < col.options.length + 1) col.optionColors.push('')
         col.optionColors.splice(idx, 1)
       }
+      openPickerKey = null
       render()
     }
 
@@ -665,6 +674,7 @@
         while (col.optionColors.length < col.options.length) col.optionColors.push('')
         ;[col.optionColors[idx], col.optionColors[j]] = [col.optionColors[j], col.optionColors[idx]]
       }
+      openPickerKey = null
       render()
     }
 
@@ -794,21 +804,30 @@
           optList.className = 'options-list'
 
           col.options.forEach((opt, oi) => {
+            const key = col.id + '-' + oi
+            const currentColor = (col.optionColors && col.optionColors[oi]) || CHIP_PALETTE[oi % CHIP_PALETTE.length].bg
+            const isOpen = openPickerKey === key
+
+            const container = document.createElement('div')
+
             const row = document.createElement('div')
             row.className = 'option-row'
 
-            const dot = document.createElement('div')
-            dot.className = 'option-dot'
-            const palette = CHIP_PALETTE[oi % CHIP_PALETTE.length]
-            dot.style.background = palette.text
+            const swatch = document.createElement('button')
+            swatch.className = 'option-swatch'
+            swatch.style.background = currentColor
+            swatch.style.borderColor = isOpen ? '#3b82f6' : 'rgba(0,0,0,0.1)'
+            swatch.style.borderWidth = isOpen ? '2px' : '1px'
+            swatch.title = 'Change color'
+            swatch.onclick = () => togglePicker(col.id, oi)
 
             const optInput = document.createElement('input')
             optInput.className = 'option-input'
             optInput.type = 'text'
             optInput.value = opt
             optInput.placeholder = 'Option label'
-            optInput.addEventListener('input', function() { updateOption(col.id, oi, this.value) })
-            optInput.addEventListener('change', function() { updateOption(col.id, oi, this.value) })
+            optInput.addEventListener('input', function () { updateOption(col.id, oi, this.value) })
+            optInput.addEventListener('change', function () { updateOption(col.id, oi, this.value) })
 
             const moveUp = document.createElement('button')
             moveUp.className = 'option-move-up'
@@ -827,8 +846,14 @@
             delOpt.textContent = '\xD7'
             delOpt.onclick = () => deleteOption(col.id, oi)
 
-            row.append(dot, optInput, moveUp, moveDown, delOpt)
-            optList.appendChild(row)
+            row.append(swatch, optInput, moveUp, moveDown, delOpt)
+            container.appendChild(row)
+
+            if (isOpen) {
+              container.appendChild(buildPicker(col, oi, opt, currentColor))
+            }
+
+            optList.appendChild(container)
           })
 
           section.appendChild(optList)

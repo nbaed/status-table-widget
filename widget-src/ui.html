@@ -520,6 +520,7 @@
       col.options.push('Option ' + (col.options.length + 1))
       col.optionColors = col.optionColors || []
       col.optionColors.push('')
+      openPickerKey = null
       render()
     }
 
@@ -531,6 +532,7 @@
         while (col.optionColors.length < col.options.length + 1) col.optionColors.push('')
         col.optionColors.splice(idx, 1)
       }
+      openPickerKey = null
       render()
     }
 
@@ -544,6 +546,7 @@
         while (col.optionColors.length < col.options.length) col.optionColors.push('')
         ;[col.optionColors[idx], col.optionColors[j]] = [col.optionColors[j], col.optionColors[idx]]
       }
+      openPickerKey = null
       render()
     }
 
