@@ -55,22 +55,26 @@
     { id: "row-def-3", cells: {} }
   ];
   var CHIP_PALETTE = [
-    { bg: "#F1F5F9", text: "#475569" },
-    // slate
-    { bg: "#DBEAFE", text: "#1E40AF" },
-    // blue
-    { bg: "#FEF3C7", text: "#92400E" },
-    // amber
-    { bg: "#DCFCE7", text: "#166534" },
-    // green
-    { bg: "#EDE9FE", text: "#6D28D9" },
-    // violet
-    { bg: "#FEE2E2", text: "#991B1B" },
-    // red
-    { bg: "#BAE6FD", text: "#0369A1" },
-    // sky
-    { bg: "#FDE68A", text: "#78350F" }
+    { bg: "#FFE566", text: "#1E293B" },
     // yellow
+    { bg: "#FFB347", text: "#1E293B" },
+    // orange
+    { bg: "#FF8888", text: "#1E293B" },
+    // red
+    { bg: "#FFB3D9", text: "#1E293B" },
+    // pink
+    { bg: "#C8A8F5", text: "#1E293B" },
+    // purple
+    { bg: "#93C5FD", text: "#1E293B" },
+    // blue
+    { bg: "#67E8F9", text: "#1E293B" },
+    // cyan
+    { bg: "#86EFAC", text: "#1E293B" },
+    // green
+    { bg: "#D9F99D", text: "#1E293B" },
+    // lime
+    { bg: "#E2E8F0", text: "#1E293B" }
+    // gray
   ];
   var CHIP_OVERRIDES = {
     "Critical": { bg: "#FFEDD5", text: "#9A3412" }
@@ -455,15 +459,21 @@
   <script>
     // \u2500\u2500 Chip palette (must match code.tsx) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
     const CHIP_PALETTE = [
-      { bg: '#F1F5F9', text: '#475569' },
-      { bg: '#DBEAFE', text: '#1E40AF' },
-      { bg: '#FEF3C7', text: '#92400E' },
-      { bg: '#DCFCE7', text: '#166534' },
-      { bg: '#EDE9FE', text: '#6D28D9' },
-      { bg: '#FEE2E2', text: '#991B1B' },
-      { bg: '#BAE6FD', text: '#0369A1' },
-      { bg: '#FDE68A', text: '#78350F' },
+      { bg: '#FFE566', text: '#1E293B' }, // yellow
+      { bg: '#FFB347', text: '#1E293B' }, // orange
+      { bg: '#FF8888', text: '#1E293B' }, // red
+      { bg: '#FFB3D9', text: '#1E293B' }, // pink
+      { bg: '#C8A8F5', text: '#1E293B' }, // purple
+      { bg: '#93C5FD', text: '#1E293B' }, // blue
+      { bg: '#67E8F9', text: '#1E293B' }, // cyan
+      { bg: '#86EFAC', text: '#1E293B' }, // green
+      { bg: '#D9F99D', text: '#1E293B' }, // lime
+      { bg: '#E2E8F0', text: '#1E293B' }, // gray
     ]
+
+    const CHIP_OVERRIDES = {
+      'Critical': '#FFEDD5',
+    }
 
     const FIGJAM_PALETTE = [
       '#FFE566', '#FFB347', '#FF8888', '#FFB3D9', '#C8A8F5',
@@ -805,7 +815,7 @@
 
           col.options.forEach((opt, oi) => {
             const key = col.id + '-' + oi
-            const currentColor = (col.optionColors && col.optionColors[oi]) || CHIP_PALETTE[oi % CHIP_PALETTE.length].bg
+            const currentColor = (col.optionColors && col.optionColors[oi]) || CHIP_OVERRIDES[opt] || CHIP_PALETTE[oi % CHIP_PALETTE.length].bg
             const isOpen = openPickerKey === key
 
             const container = document.createElement('div')

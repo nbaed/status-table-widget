@@ -50,14 +50,16 @@ const DEFAULT_ROWS: Row[] = [
 // ─── Chip colors (cycle by option index) ─────────────────────────────────────
 
 const CHIP_PALETTE = [
-  { bg: '#F1F5F9', text: '#475569' }, // slate
-  { bg: '#DBEAFE', text: '#1E40AF' }, // blue
-  { bg: '#FEF3C7', text: '#92400E' }, // amber
-  { bg: '#DCFCE7', text: '#166534' }, // green
-  { bg: '#EDE9FE', text: '#6D28D9' }, // violet
-  { bg: '#FEE2E2', text: '#991B1B' }, // red
-  { bg: '#BAE6FD', text: '#0369A1' }, // sky
-  { bg: '#FDE68A', text: '#78350F' }, // yellow
+  { bg: '#FFE566', text: '#1E293B' }, // yellow
+  { bg: '#FFB347', text: '#1E293B' }, // orange
+  { bg: '#FF8888', text: '#1E293B' }, // red
+  { bg: '#FFB3D9', text: '#1E293B' }, // pink
+  { bg: '#C8A8F5', text: '#1E293B' }, // purple
+  { bg: '#93C5FD', text: '#1E293B' }, // blue
+  { bg: '#67E8F9', text: '#1E293B' }, // cyan
+  { bg: '#86EFAC', text: '#1E293B' }, // green
+  { bg: '#D9F99D', text: '#1E293B' }, // lime
+  { bg: '#E2E8F0', text: '#1E293B' }, // gray
 ]
 
 const CHIP_OVERRIDES: Record<string, { bg: string; text: string }> = {
