@@ -7,7 +7,7 @@
   },
   "devDependencies": {
     "@figma/widget-typings": "^1.5.1",
-    "esbuild": "^0.20.0",
+    "esbuild": "^0.28.0",
     "typescript": "^5.0.0"
   }
 }

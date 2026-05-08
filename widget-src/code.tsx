@@ -33,7 +33,9 @@ const DEFAULT_COLUMNS: Column[] = [
   },
   {
     id: 'col-priority', name: 'Priority', type: 'dropdown',
-    options: ['Critical', 'High', 'Medium', 'Low'], width: 110,
+    options: ['Critical', 'High', 'Medium', 'Low'],
+    optionColors: ['#FEE2E2', '#FFEDD5', '#FEF9C3', '#DCFCE7'],
+    width: 110,
   },
   {
     id: 'col-status', name: 'Status', type: 'dropdown',
@@ -50,21 +52,18 @@ const DEFAULT_ROWS: Row[] = [
 // ─── Chip colors (cycle by option index) ─────────────────────────────────────
 
 const CHIP_PALETTE = [
-  { bg: '#FFE566', text: '#1E293B' }, // yellow
-  { bg: '#FFB347', text: '#1E293B' }, // orange
-  { bg: '#FF8888', text: '#1E293B' }, // red
-  { bg: '#FFB3D9', text: '#1E293B' }, // pink
-  { bg: '#C8A8F5', text: '#1E293B' }, // purple
-  { bg: '#93C5FD', text: '#1E293B' }, // blue
-  { bg: '#67E8F9', text: '#1E293B' }, // cyan
-  { bg: '#86EFAC', text: '#1E293B' }, // green
-  { bg: '#D9F99D', text: '#1E293B' }, // lime
-  { bg: '#E2E8F0', text: '#1E293B' }, // gray
+  { bg: '#FEF9C3', text: '#854D0E' }, // yellow
+  { bg: '#FFEDD5', text: '#9A3412' }, // orange
+  { bg: '#FEE2E2', text: '#991B1B' }, // red
+  { bg: '#FCE7F3', text: '#9D174D' }, // pink
+  { bg: '#EDE9FE', text: '#5B21B6' }, // purple
+  { bg: '#DBEAFE', text: '#1E40AF' }, // blue
+  { bg: '#CFFAFE', text: '#155E75' }, // cyan
+  { bg: '#DCFCE7', text: '#166534' }, // green
+  { bg: '#ECFCCB', text: '#3F6212' }, // lime
+  { bg: '#F1F5F9', text: '#475569' }, // gray
 ]
 
-const CHIP_OVERRIDES: Record<string, { bg: string; text: string }> = {
-  'Critical': { bg: '#FFEDD5', text: '#9A3412' }, // orange
-}
 
 function relativeLuminance(hex: string): number {
   const r = parseInt(hex.slice(1, 3), 16) / 255
@@ -81,8 +80,10 @@ function textColorFor(bg: string): string {
 function chipColor(col: Column, val: string) {
   const i = col.options.indexOf(val)
   const custom = i !== -1 ? col.optionColors?.[i] : undefined
-  if (custom) return { bg: custom, text: textColorFor(custom) }
-  if (CHIP_OVERRIDES[val]) return CHIP_OVERRIDES[val]
+  if (custom) {
+    const palette = CHIP_PALETTE.find(p => p.bg === custom)
+    return { bg: custom, text: palette ? palette.text : textColorFor(custom) }
+  }
   return i === -1 ? CHIP_PALETTE[0] : CHIP_PALETTE[i % CHIP_PALETTE.length]
 }
 
